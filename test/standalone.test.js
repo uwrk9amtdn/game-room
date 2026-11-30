@@ -19,10 +19,12 @@ test('Tape-Out admin password, protected assets, presence and invitation lifecyc
   // Private game builds are deployed separately and are absent in clean checkouts.
   const tapeOutDir = path.join(dir, 'tape-out-assets');
   await mkdir(path.join(tapeOutDir, 'audio'), { recursive: true });
+  await mkdir(path.join(tapeOutDir, 'sfx'), { recursive: true });
   const fixtureHtml = '<!doctype html><title>Tape-Out fixture</title>';
   const fixtureAudio = Buffer.from('test audio payload for range requests');
   await writeFile(path.join(tapeOutDir, 'index.html'), fixtureHtml);
   await writeFile(path.join(tapeOutDir, 'audio/title.mp3'), fixtureAudio);
+  await writeFile(path.join(tapeOutDir, 'sfx/coins-big.mp3'), fixtureAudio);
   const options = { port: 0, gamesDir, tapeOutDir, dataDir: path.join(dir, 'data'), passwordFile, adminToken: 'test-restart-token' };
   let server = await startServer(options);
   t.after(() => server.close());
@@ -35,6 +37,7 @@ test('Tape-Out admin password, protected assets, presence and invitation lifecyc
   const unlock = (password, headers) => request('/solo/tape-out/unlock', { password }, headers);
   assert.equal((await request('/solo/tape-out/index.html')).status, 401);
   assert.equal((await request('/solo/tape-out/audio/title.mp3')).status, 401);
+  assert.equal((await request('/solo/tape-out/sfx/coins-big.mp3')).status, 401);
   assert.equal((await request('/tape-out-beta-2/index.html')).status, 404);
   assert.equal((await request('/solo/tape-out/tape-out-beta-2-testers_m.zip')).status, 404);
   assert.equal((await unlock('anything')).status, 409);
@@ -70,7 +73,21 @@ test('Tape-Out admin password, protected assets, presence and invitation lifecyc
   assert.match(audio.headers.get('content-range'), /^bytes 0-9\//);
   assert.deepEqual(Buffer.from(await audio.arrayBuffer()), fixtureAudio.subarray(0, 10));
   assert.equal((await request('/solo/tape-out/audio/title.mp3', undefined, { Cookie: cookie, Range: 'bytes=999999999-' })).status, 416);
-  for (const suffix of ['audio/%2e%2e%2findex.html', 'audio/%2e%2e%2f%2e%2e%2fpackage.json', 'Tape-Out-beta-2-release-notes.pdf']) {
+  const sfx = await request('/solo/tape-out/sfx/coins-big.mp3', undefined, { Cookie: cookie });
+  assert.equal(sfx.status, 200);
+  assert.equal(sfx.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(sfx.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(Buffer.from(await sfx.arrayBuffer()), fixtureAudio);
+  const sfxRange = await request('/solo/tape-out/sfx/coins-big.mp3', undefined, { Cookie: cookie, Range: 'bytes=-7' });
+  assert.equal(sfxRange.status, 206);
+  assert.deepEqual(Buffer.from(await sfxRange.arrayBuffer()), fixtureAudio.subarray(-7));
+  const sfxHead = await fetch(base + '/solo/tape-out/sfx/coins-big.mp3', { method: 'HEAD', headers: { Cookie: cookie } });
+  assert.equal(sfxHead.status, 200);
+  assert.equal(Number(sfxHead.headers.get('content-length')), fixtureAudio.length);
+  assert.equal((await sfxHead.arrayBuffer()).byteLength, 0);
+  for (const suffix of ['audio/%2e%2e%2findex.html', 'audio/%2e%2e%2f%2e%2e%2fpackage.json',
+    'sfx/%2e%2e%2findex.html', 'sfx/coins-big.wav', 'sfx/nested/coins-big.mp3',
+    'tape-out-beta-2-testers.zip', 'Tape-Out-beta-2-release-notes.pdf']) {
     assert.equal((await request('/solo/tape-out/' + suffix, undefined, { Cookie: cookie })).status, 404);
   }
 
@@ -117,6 +134,7 @@ test('Tape-Out admin password, protected assets, presence and invitation lifecyc
   assert.equal((await request('/admin/api/tape-out/password', { password: 'new tester password' }, admin)).status, 200);
   assert.match((await alice.next('soloEnded')).message, /password changed/);
   assert.equal((await request('/solo/tape-out/audio/title.mp3', undefined, { Cookie: cookie })).status, 401);
+  assert.equal((await request('/solo/tape-out/sfx/coins-big.mp3', undefined, { Cookie: cookie })).status, 401);
   alice.send({ type: 'soloStart', game: 'tape-out', token });
   await alice.next('soloError');
   access = await unlock('new tester password');

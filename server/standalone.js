@@ -106,7 +106,7 @@ export class StandaloneAccess {
     const relative = pathname.slice(BASE.length);
     // Never expose the source zip, release notes, or arbitrary files.
     if (!['GET', 'HEAD'].includes(req.method) ||
-        !(relative === 'index.html' || /^audio\/[a-zA-Z0-9_-]+\.mp3$/.test(relative))) {
+        !(relative === 'index.html' || /^(audio|sfx)\/[a-zA-Z0-9_-]+\.mp3$/.test(relative))) {
       return this.send(res, 404, { error: 'Not found.' });
     }
     if (!this.checkRequest(req)) return this.send(res, 401, { error: 'Enter the tester password through the game page.' });

@@ -21,11 +21,11 @@ old tester cookie and launch token. Testers must enter the new password.
 ## Files and access
 
 - `games/tape-out/`: public metadata and launch form, plus the discovery module.
-- `tape-out-beta-2/index.html` and `audio/*.mp3`: original compiled assets,
+- `tape-out-beta-2/index.html`, `audio/*.mp3` and `sfx/*.mp3`: original compiled assets,
   served unchanged from protected `/solo/tape-out/` routes. Deployment needs
   these files at the same relative paths. This directory is ignored by Git:
   copy it separately to `<server-repository-root>/tape-out-beta-2/`, keeping
-  `index.html` and the `audio/` subdirectory. Only the integration code is
+  `index.html` and both the `audio/` and `sfx/` subdirectories. Only the integration code is
   committed. The supplied ZIP and PDF are not served and need not be copied.
 - `server/standalone.js`: password hashing, persistence, rate limiting, sessions,
   and streamed content delivery with audio byte-range support.
@@ -42,7 +42,8 @@ configuration as the admin panel. Wrong guesses are rate limited. The unlock
 response sets an HttpOnly, SameSite=Strict cookie scoped to the protected game
 path, with Secure on remote connections. A separate opaque token in that response
 authorizes `soloStart` over the player's existing WebSocket. Both HTML and audio
-require the cookie; their responses use `Cache-Control: no-store`.
+require the cookie, including sound effects under `sfx/`; their responses use
+`Cache-Control: no-store`.
 
 Tester access expires after two idle hours or twelve total hours and is lost
 when the server restarts. Password settings persist across restarts. Already
@@ -80,7 +81,7 @@ creates temporary synthetic HTML/audio assets through the programmatic
 `startServer({ tapeOutDir })` option; tests need no private game files.
 The default runtime directory remains the repository-root `tape-out-beta-2/`.
 The integration test
-covers admin authorization, password persistence/rotation, protected HTML/audio,
+covers admin authorization, password persistence/rotation, protected HTML/music/sound effects,
 path restrictions, audio ranges, HTTPS enforcement, throttling, launch-token
 validation, invitation blocking, exit, disconnect and connection replacement,
 multiplayer conflicts, and restart restrictions.

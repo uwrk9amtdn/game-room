@@ -9,7 +9,7 @@ lobby and buildless browser JavaScript. Games provide server/client modules.
 - `public/`: site shell, styles, service worker; `public/js/app.js` drives views.
 - `games/`: discoverable game plugins; [contract](games/README.md).
 - `tape-out-beta-2/`: Git-ignored private build, copied separately to the server
-  repo root; only HTML/audio served. Hosting: `server/standalone.js`.
+  repo root; serves `index.html`, `audio/*.mp3` and `sfx/*.mp3`. Hosting: `server/standalone.js`.
 - `mk4-build/`: Git-ignored MK4 build exported by `mk4-port` (`tools/export-game-room.mjs`
   there), real copies (~240 MB); copy it to the server like `tape-out-beta-2/`.
   Served by `server/local-game.js`.

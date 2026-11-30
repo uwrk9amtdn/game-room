@@ -352,3 +352,28 @@
 **Next steps**
 - Push, pull on the server, `deploy/game-room restart`; then check the process environment
   and the admin login.
+
+## 2026-11-30 08:47 +03:00 — Update Tape-Out build integration for sound effects
+
+**Changes made**
+- Updated protected Tape-Out hosting to serve the refreshed build's `sfx/*.mp3`
+  sound effects alongside `audio/*.mp3` and `index.html`. The existing allowlist
+  rejected the new sound-effect requests with 404 responses.
+- Updated the standalone deployment reference and repository notes: copy both
+  `audio/` and `sfx/` alongside `index.html`. Private build files remain ignored.
+
+**How it works**
+- `server/standalone.js` allows flat MP3 filenames in either sound directory,
+  using the existing tester-cookie checks, no-store responses and byte ranges.
+  ZIP/PDF files, nested paths and other extensions remain inaccessible.
+- The supplied build uses relative audio/sound-effect URLs and retains its
+  browser storage and beforeunload save handler; no build modifications are needed.
+
+**Testing**
+- `npm test`: all 324 tests passed, including new sound-effect coverage for
+  unauthorized access, full responses, suffix ranges, HEAD, path restrictions
+  and password rotation.
+- The sandbox initially prevented local HTTP listeners (EPERM); the suite passed
+  after running outside that restriction. `git diff --check` passed.
+- Inspected the actual build's asset references; browser rendering and audible
+  playback were not tested.
