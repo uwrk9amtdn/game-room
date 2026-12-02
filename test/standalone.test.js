@@ -87,7 +87,8 @@ test('Tape-Out admin password, protected assets, presence and invitation lifecyc
   assert.equal((await sfxHead.arrayBuffer()).byteLength, 0);
   for (const suffix of ['audio/%2e%2e%2findex.html', 'audio/%2e%2e%2f%2e%2e%2fpackage.json',
     'sfx/%2e%2e%2findex.html', 'sfx/coins-big.wav', 'sfx/nested/coins-big.mp3',
-    'tape-out-beta-2-testers.zip', 'Tape-Out-beta-2-release-notes.pdf']) {
+    'tape-out-beta-2-testers.zip', 'Tape-Out-beta-2-release-notes.pdf',
+    'tape-out-1.0-testers.zip', 'Tape-Out-1.0-tester-feedback.pdf']) {
     assert.equal((await request('/solo/tape-out/' + suffix, undefined, { Cookie: cookie })).status, 404);
   }
 

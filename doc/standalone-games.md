@@ -1,14 +1,14 @@
 This document covers standalone single-player games: Tape-Out's protected hosting,
 MK4's local-only hosting, and their shared presence lifecycle.
 
-## Using the beta
+## Using the tester build
 
-1. Open `/admin`, log in, and use **Tape-Out beta access** to set a tester
+1. Open `/admin`, log in, and use **Tester access (Tape-Out, MK4)** to set a tester
    password (5–256 characters). It is separate from the admin password.
-2. Share that password with testers. Everyone sees **Tape-Out · Beta** in the
+2. Share that password with testers. Everyone sees **Tape-Out · Test** in the
    game grid; its page is `/#/tape-out`.
 3. A tester enters the password and plays inside the platform. The player list
-   shows **playing · Tape-Out · Beta**, and the card counts them as playing.
+   shows **playing · Tape-Out · Test**, and the card counts them as playing.
    Multiplayer invitations are blocked until they use **Exit game**.
 4. **Fullscreen** expands the game iframe to fill the screen; press Escape to
    return. **Feedback** opens the platform's existing feedback dialog, including
@@ -26,7 +26,10 @@ old tester cookie and launch token. Testers must enter the new password.
   these files at the same relative paths. This directory is ignored by Git:
   copy it separately to `<server-repository-root>/tape-out-beta-2/`, keeping
   `index.html` and both the `audio/` and `sfx/` subdirectories. Only the integration code is
-  committed. The supplied ZIP and PDF are not served and need not be copied.
+  committed. The supplied ZIP (`tape-out-1.0-testers.zip`) and tester-feedback PDF are
+  not served and need not be copied. The directory keeps its `tape-out-beta-2` name
+  across builds so existing deployments only replace its contents; the build version
+  is shown in the game's Menu → About.
 - `server/standalone.js`: password hashing, persistence, rate limiting, sessions,
   and streamed content delivery with audio byte-range support.
 - `server/panel.js` and `public/admin/`: authenticated password setting and status.

@@ -377,3 +377,36 @@
   after running outside that restriction. `git diff --check` passed.
 - Inspected the actual build's asset references; browser rendering and audible
   playback were not tested.
+
+## 2026-12-02 13:34 +03:00 — Update Tape-Out integration for the 1.0 tester build
+
+**Changes made**
+- Checked the new Tape-Out 1.0 tester build in `tape-out-beta-2/` against the hosting
+  allowlist: the same layout as before (`index.html`, 57 `audio/*.mp3`, 19 `sfx/*.mp3`),
+  loaded through relative `./audio/${name}.mp3` and `./sfx/${name}.mp3` URLs. Every audio
+  name the build references exists. No server change was needed.
+- Renamed the game card from **Tape-Out · Beta** to **Tape-Out · Test** and dropped "beta"
+  from its description and the README, since the build is no longer a beta. The label is
+  version-free so later builds need no edit; the build version is in the game's Menu → About.
+- `doc/standalone-games.md`: updated labels (including the admin section's real name,
+  **Tester access (Tape-Out, MK4)**), named the new ZIP and feedback PDF as not served, and
+  explained that the `tape-out-beta-2` directory name stays across builds.
+- `test/standalone.test.js`: the 1.0 ZIP and PDF filenames are now asserted to return 404.
+
+**How it works**
+- New in-game features need no platform support: the company-history PNG export uses an
+  `<a download>` data URL, and settings copy uses `navigator.clipboard`. Both work in the
+  unsandboxed, same-origin iframe. Saves still use browser storage plus the
+  `beforeunload` flush.
+- Kept the `tape-out-beta-2/` directory name rather than renaming it. A rename would require
+  matching changes to the server copy and `server/index.js` for no functional gain.
+
+**Testing**
+- `npm test`: all 324 tests passed.
+- Static inspection of the real build's asset references; no browser play-through or
+  audible playback test.
+
+**Recommended features**
+- The build includes `Tape-Out-1.0-tester-feedback.pdf` (five questions for testers). It could
+  be offered behind the tester password, or its questions added to the Feedback dialog's Tape-Out
+  context, so testers can answer without a separate channel.

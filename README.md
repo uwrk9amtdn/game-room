@@ -20,7 +20,7 @@ A small site for playing board games in the browser with other people, or agains
 - **Watching:** follow games in progress, or replay finished ones, from either side of the board.
 - **Looks:** five site themes (Light, Dark, Sepia, Midnight, and Glass, frosted over a choice of six pictures); for chess seven boards and nine piece sets, for Go, Gomoku and Mill seven boards, four kinds of stones and coordinates on or off, chosen from the ☰ menu.
 - **Feedback:** players send bugs and ideas from the ☰ menu, a message a minute at most, and the admin reads them in the panel.
-- **Tape-Out beta:** a standalone single-player game embedded in the platform, protected by a tester password set in the admin panel. Everyone sees its card and who is playing; invitations are blocked during play. Saves stay in the browser. See [setup and hosting](doc/standalone-games.md).
+- **Tape-Out (tester build):** a standalone single-player game embedded in the platform, protected by a tester password set in the admin panel. Everyone sees its card and who is playing; invitations are blocked during play. Saves stay in the browser. See [setup and hosting](doc/standalone-games.md).
 - **Admin panel:** at `/admin`, behind a password, over HTTPS only and slowed against guessing: feedback, who is online, the games in progress, updates, statistics per day and per game, the server's health, and finished games to delete. See [DEPLOY.md](DEPLOY.md).
 - **Phones:** the layout works on phones, and the site can be installed as an app. See [ANDROID.md](ANDROID.md) for building an Android APK.
 
